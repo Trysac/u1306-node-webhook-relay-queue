@@ -1,0 +1,1 @@
+{"lang": "typescript", "package": "@trysac/node-webhook-relay-queue", "commands": {"install": [["npm", "install", "--no-audit", "--no-fund"]], "check": [["npm", "run", "check"]]}}
