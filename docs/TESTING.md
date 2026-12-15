@@ -1,37 +1,26 @@
 # Testing
 
-## Tools
+## Local gates
 
-- [Vitest](https://vitest.dev/) runs the suites in `test/`.
-- Coverage is collected with V8 (`@vitest/coverage-v8`) over `src/`.
-
-## Commands
+The supplied tests are Vitest files under `test/`. Install dependencies and run the suite:
 
 ```sh
-npm test            # vitest run --coverage
-npx vitest          # watch mode while developing
-npm run check       # every gate, including tests
+npm install
+npm test
 ```
 
-## Rules
+The source tree in this repository contains `test/backoff.test.ts`, `test/errors.test.ts` and `test/hmac.test.ts`. No queue, Redis, relay or worker test files are present in the supplied tree.
 
-- Coverage must stay at or above 80 % for lines, branches, functions and statements (`vitest.config.ts`).
-  Lowering the thresholds is not allowed.
-- Test through the public entry point (`src/index.ts`) and assert observable behavior: return values,
-  thrown errors and their messages.
-- Each bug fix adds a test that fails without the fix.
-- Tests are deterministic: no network, no real clock or randomness without injection, no shared state between
-  tests. Temporary files go to the OS temp directory and are removed by the test.
+## Determinism
 
-## Tiers
+Tests inject clocks and the backoff `random` source. `test/hmac.test.ts` creates keys with `crypto.randomBytes` and computes expected HMACs with Node `crypto`; no test calls a live model or remote service. `test/backoff.test.ts` uses fixed base/max delays and `random: () => 0`, `0.5`, `1`, `-0.1` and `NaN`.
 
-- Local tier (every gate run, coverage measured here): unit and property tests, plus conformance on small
-  fixtures kept in the repository.
-- CI tier: conformance that needs an external tool or a download. Name them `test/<name>.conformance.test.ts`; `vitest.config.ts` excludes them locally
-  (unless `FABRICA_CI=1`). The CI `conformance` job sets `FABRICA_CI=1` and runs the full suite. Tools are installed
-  by the optional `ci/conformance-setup.sh` (bash, CI only; verify every download against a pinned SHA-256), and
-  tagged tests skip cleanly when their tool is missing.
+## Redis tier
 
-## Reports
+No Redis integration test is present in the supplied test files, and the tests do not read `REDIS_URL`. `RedisQueue` is implemented but not exercised by a test file here.
 
-Coverage reports are written to `coverage/` (text summary and `lcov`). The folder is ignored by git.
+## What is covered
+
+- `test/backoff.test.ts` — exponential cap, equal jitter with injected random, `jitter: false`, cap at `maxDelayMs`, minimum delay 1, and `invalid_configuration` for attempt 0, base 0, max below base, and random values outside [0,1).
+- `test/errors.test.ts` — stable codes and class names for every exported error class, `RelayError` cause chain, and `toErrorMessage` whitespace/control-character normalization, `"unknown error"` fallback and 200-character default/truncation.
+- `test/hmac.test.ts` — valid signature acceptance; body/key mismatch; replayed signature; timestamp tolerance (past and future); invalid and missing timestamp; missing signature; custom algorithm, headers and prefix; empty prefix; single array header accepted; duplicate timestamp array treated as missing; malformed signature encodings.
