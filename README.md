@@ -1,6 +1,5 @@
 # @trysac/node-webhook-relay-queue
 
-[![npm version](https://img.shields.io/npm/v/@trysac/node-webhook-relay-queue.svg)](https://www.npmjs.com/package/@trysac/node-webhook-relay-queue)
 [![license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 Webhook receiver with configurable HMAC verification, in-memory and Redis-backed queues, exponential-backoff retries and a dead-letter queue (DLQ) that can be reprocessed.
@@ -11,8 +10,12 @@ Webhook senders retry briefly and then drop events, so a slow or failing destina
 
 ## Install
 
+Not published to npm yet. Build it from a clone, then install it from the local path:
+
 ```sh
-npm install @trysac/node-webhook-relay-queue
+git clone https://github.com/Trysac/u1306-node-webhook-relay-queue.git
+cd u1306-node-webhook-relay-queue && npm ci && npm run build
+cd ../your-project && npm install ../u1306-node-webhook-relay-queue
 ```
 
 `ioredis` (>=5,<6) is only needed when `createRedisQueueFromUrl()` is used without a `clientFactory`; `RedisQueue` also accepts any object implementing the exported `RedisLike` command surface. The in-memory adapter is exported for tests and single-process use.
